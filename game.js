@@ -3,6 +3,12 @@ const ctx = canvas.getContext("2d");
 
 const TILE = 96;
 const MAP_SIZE = 8;
+const animation = {
+  frame: 0,
+  lastMoveAt: 0,
+  facing: "down",
+  strikeAt: 0
+};
 
 const terrain = [
   ["m", "m", "b", "b", "p", "p", "m", "m"],
@@ -145,43 +151,46 @@ function currentQuest() {
   return "主线：前往剑冢接受试炼";
 }
 
-function drawTile(x, y, type) {
+function drawTile(x, y, type, time) {
   const px = x * TILE;
   const py = y * TILE;
   const colors = {
-    p: "#d8c99b",
-    b: "#8fae86",
-    f: "#527961",
-    m: "#8b907e",
-    w: "#9eb8b1",
-    g: "#c4b07a",
-    t: "#c6a262",
-    r: "#a78368",
-    s: "#9a9484"
+    p: "#d9c991",
+    b: "#93b184",
+    f: "#4e775a",
+    m: "#7f8778",
+    w: "#92b9b4",
+    g: "#b99f63",
+    t: "#bd9652",
+    r: "#a57863",
+    s: "#878579"
   };
 
   ctx.fillStyle = colors[type] || "#d8c99b";
   ctx.fillRect(px, py, TILE, TILE);
-  ctx.strokeStyle = "rgba(35, 42, 38, 0.16)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillRect(px + 8, py + 8, TILE - 16, TILE - 16);
+  ctx.strokeStyle = "rgba(35, 42, 38, 0.18)";
   ctx.strokeRect(px + 0.5, py + 0.5, TILE, TILE);
 
-  if (type === "b" || type === "f") drawBamboo(px, py, type === "f" ? 5 : 3);
+  if (type === "b" || type === "f") drawBamboo(px, py, type === "f" ? 5 : 3, time);
   if (type === "m") drawMountain(px, py);
-  if (type === "w") drawWater(px, py);
+  if (type === "w") drawWater(px, py, time);
 }
 
-function drawBamboo(px, py, count) {
+function drawBamboo(px, py, count, time) {
   ctx.strokeStyle = "rgba(21, 75, 53, 0.62)";
   ctx.lineWidth = 3;
   for (let i = 0; i < count; i += 1) {
     const x = px + 18 + i * 15;
+    const sway = Math.sin(time / 520 + i) * 4;
     ctx.beginPath();
     ctx.moveTo(x, py + 74);
-    ctx.lineTo(x + 7, py + 18);
+    ctx.lineTo(x + 7 + sway, py + 18);
     ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(x + 4, py + 44);
-    ctx.lineTo(x + 22, py + 36);
+    ctx.lineTo(x + 22 + sway, py + 36);
     ctx.stroke();
   }
 }
@@ -202,22 +211,30 @@ function drawMountain(px, py) {
   ctx.fill();
 }
 
-function drawWater(px, py) {
+function drawWater(px, py, time) {
   ctx.strokeStyle = "rgba(45, 91, 98, 0.55)";
   ctx.lineWidth = 2;
   for (let i = 0; i < 4; i += 1) {
+    const wave = Math.sin(time / 360 + i) * 4;
     ctx.beginPath();
-    ctx.moveTo(px + 12, py + 24 + i * 16);
-    ctx.quadraticCurveTo(px + 34, py + 13 + i * 16, px + 55, py + 24 + i * 16);
-    ctx.quadraticCurveTo(px + 70, py + 32 + i * 16, px + 86, py + 22 + i * 16);
+    ctx.moveTo(px + 12, py + 24 + i * 16 + wave);
+    ctx.quadraticCurveTo(px + 34, py + 13 + i * 16 - wave, px + 55, py + 24 + i * 16 + wave);
+    ctx.quadraticCurveTo(px + 70, py + 32 + i * 16 - wave, px + 86, py + 22 + i * 16 + wave);
     ctx.stroke();
   }
 }
 
-function drawPoint(x, y, point) {
+function drawPoint(x, y, point, time) {
   const cx = x * TILE + TILE / 2;
   const cy = y * TILE + TILE / 2;
+  const pulse = 1 + Math.sin(time / 420 + x + y) * 0.08;
   ctx.save();
+  ctx.globalAlpha = 0.45;
+  ctx.fillStyle = "#fff4cf";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 34 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
   ctx.fillStyle = "rgba(244, 234, 210, 0.92)";
   ctx.strokeStyle = "#ad3326";
   ctx.lineWidth = 3;
@@ -233,40 +250,86 @@ function drawPoint(x, y, point) {
   ctx.restore();
 }
 
-function drawPlayer() {
+function drawPlayer(time) {
   const cx = state.player.x * TILE + TILE / 2;
   const cy = state.player.y * TILE + TILE / 2;
+  const moving = time - animation.lastMoveAt < 260;
+  const step = moving ? Math.sin(time / 58) : Math.sin(time / 420);
+  const bob = moving ? Math.abs(step) * -5 : Math.sin(time / 480) * -2;
+  const coatSwing = moving ? step * 6 : Math.sin(time / 560) * 2;
+  const facingAngle = {
+    down: 0,
+    up: Math.PI,
+    left: Math.PI / 2,
+    right: -Math.PI / 2
+  }[animation.facing];
+
   ctx.save();
-  ctx.fillStyle = "#1d2825";
+  ctx.translate(cx, cy + bob);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
   ctx.beginPath();
-  ctx.arc(cx, cy - 11, 11, 0, Math.PI * 2);
+  ctx.ellipse(0, 32, 24, 7, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "#1d2825";
-  ctx.lineWidth = 8;
+
+  ctx.rotate(facingAngle);
+  ctx.fillStyle = "#17231f";
+  ctx.beginPath();
+  ctx.arc(0, -16, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#1f3f36";
+  ctx.beginPath();
+  ctx.moveTo(0, -3);
+  ctx.lineTo(20 + coatSwing, 28);
+  ctx.lineTo(-20 + coatSwing, 28);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#17231f";
+  ctx.lineWidth = 5;
   ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(cx, cy + 1);
-  ctx.lineTo(cx, cy + 27);
+  ctx.moveTo(-7, 18);
+  ctx.lineTo(-13 + step * 5, 36);
+  ctx.moveTo(7, 18);
+  ctx.lineTo(13 - step * 5, 36);
   ctx.stroke();
+
   ctx.strokeStyle = "#ad3326";
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(cx - 20, cy + 9);
-  ctx.lineTo(cx + 20, cy + 3);
+  ctx.moveTo(-23, 3);
+  ctx.lineTo(24, -2);
   ctx.stroke();
   ctx.restore();
 }
 
-function renderMap() {
+function drawAtmosphere(time) {
+  ctx.save();
+  for (let i = 0; i < 12; i += 1) {
+    const y = ((time / 42 + i * 67) % (canvas.height + 80)) - 40;
+    const x = (i * 83 + Math.sin(time / 900 + i) * 28) % canvas.width;
+    ctx.strokeStyle = "rgba(255, 250, 232, 0.18)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 18, y + 38);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function renderMap(time = performance.now()) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   for (let y = 0; y < MAP_SIZE; y += 1) {
-    for (let x = 0; x < MAP_SIZE; x += 1) drawTile(x, y, terrain[y][x]);
+    for (let x = 0; x < MAP_SIZE; x += 1) drawTile(x, y, terrain[y][x], time);
   }
   Object.entries(points).forEach(([key, point]) => {
     const [x, y] = key.split(",").map(Number);
-    drawPoint(x, y, point);
+    drawPoint(x, y, point, time);
   });
-  drawPlayer();
+  drawAtmosphere(time);
+  drawPlayer(time);
 }
 
 function isBlocked(x, y) {
@@ -278,12 +341,17 @@ function move(dx, dy) {
   if (state.battle) return;
   const nx = state.player.x + dx;
   const ny = state.player.y + dy;
+  if (dx > 0) animation.facing = "right";
+  if (dx < 0) animation.facing = "left";
+  if (dy > 0) animation.facing = "down";
+  if (dy < 0) animation.facing = "up";
   if (isBlocked(nx, ny)) {
     el.storyText.textContent = "山势与溪涧挡住去路，只能另寻石径。";
     return;
   }
   state.player.x = nx;
   state.player.y = ny;
+  animation.lastMoveAt = performance.now();
   updateUI();
 }
 
@@ -358,6 +426,7 @@ function playerAttack(kind) {
   if (!state.battle) return;
   let log = "";
   let damage = 0;
+  animation.strikeAt = performance.now();
 
   if (kind === "strike") {
     damage = Math.max(8, state.player.attack - state.battle.defense + randomInt(0, 6));
@@ -544,3 +613,11 @@ el.skillButton.addEventListener("click", () => playerAttack("skill"));
 el.guardButton.addEventListener("click", () => playerAttack("guard"));
 
 resetGame();
+
+function animationLoop(time) {
+  animation.frame = time;
+  renderMap(time);
+  requestAnimationFrame(animationLoop);
+}
+
+requestAnimationFrame(animationLoop);

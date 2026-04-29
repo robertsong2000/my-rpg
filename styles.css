@@ -1,14 +1,16 @@
 :root {
-  --paper: #f4ead2;
-  --paper-deep: #e2cfaa;
-  --ink: #1d2825;
-  --muted: #68766c;
-  --pine: #1f5946;
-  --jade: #4c8a6a;
-  --cinnabar: #ad3326;
-  --gold: #b9893a;
-  --mist: rgba(255, 255, 255, 0.38);
-  --shadow: rgba(38, 31, 20, 0.22);
+  --paper: #f3e7cb;
+  --paper-soft: #fff7e6;
+  --ink: #17231f;
+  --ink-2: #263731;
+  --muted: #6f776d;
+  --pine: #153f35;
+  --moss: #50745a;
+  --celadon: #9db8a0;
+  --cinnabar: #b53a2c;
+  --gold: #c4974d;
+  --shadow: rgba(22, 25, 20, 0.24);
+  --glass: rgba(255, 250, 232, 0.72);
 }
 
 * {
@@ -19,11 +21,12 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Iowan Old Style", Georgia, serif;
   background:
-    radial-gradient(circle at 20% 12%, rgba(185, 137, 58, 0.24), transparent 28rem),
-    radial-gradient(circle at 86% 18%, rgba(76, 138, 106, 0.26), transparent 24rem),
-    linear-gradient(145deg, #e7d4aa 0%, #f6efd9 43%, #c7d2b4 100%);
+    linear-gradient(115deg, rgba(17, 54, 47, 0.88) 0%, rgba(39, 70, 55, 0.72) 34%, rgba(204, 176, 113, 0.68) 100%),
+    radial-gradient(circle at 18% 14%, rgba(255, 244, 212, 0.95), transparent 28rem),
+    radial-gradient(circle at 78% 9%, rgba(178, 58, 43, 0.28), transparent 18rem),
+    #d7c08c;
   overflow-x: hidden;
 }
 
@@ -32,11 +35,10 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image:
-    linear-gradient(rgba(29, 40, 37, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(29, 40, 37, 0.025) 1px, transparent 1px);
-  background-size: 34px 34px, 34px 34px;
-  mix-blend-mode: multiply;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12), transparent 16%, rgba(0, 0, 0, 0.08)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px);
+  mix-blend-mode: soft-light;
 }
 
 button {
@@ -45,82 +47,155 @@ button {
   cursor: pointer;
 }
 
+.ambient-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-layer span {
+  position: absolute;
+  width: 34vw;
+  height: 72vh;
+  border-radius: 50%;
+  background: rgba(255, 248, 225, 0.2);
+  filter: blur(34px);
+  transform: rotate(-17deg);
+  animation: mistFloat 13s ease-in-out infinite alternate;
+}
+
+.ambient-layer span:nth-child(1) {
+  left: -12vw;
+  top: 10vh;
+}
+
+.ambient-layer span:nth-child(2) {
+  right: 8vw;
+  top: -22vh;
+  animation-delay: -5s;
+}
+
+.ambient-layer span:nth-child(3) {
+  right: -12vw;
+  bottom: -20vh;
+  animation-delay: -8s;
+}
+
+@keyframes mistFloat {
+  from {
+    transform: translateY(-18px) rotate(-17deg);
+  }
+  to {
+    transform: translateY(28px) rotate(-8deg);
+  }
+}
+
 .shell {
-  width: min(1480px, 100%);
+  width: min(1540px, 100%);
   margin: 0 auto;
-  padding: 22px;
+  padding: 18px;
 }
 
 .stage {
-  min-height: calc(100vh - 44px);
-  border: 1px solid rgba(72, 57, 31, 0.32);
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.24), transparent 36%, rgba(255, 255, 255, 0.15)),
-    var(--paper);
-  box-shadow: 0 22px 70px var(--shadow);
+  min-height: calc(100vh - 36px);
   position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 245, 218, 0.42);
+  background:
+    linear-gradient(100deg, rgba(255, 251, 236, 0.9), rgba(239, 221, 179, 0.78)),
+    var(--paper);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.26);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 55% 40%, transparent 0 28rem, rgba(32, 45, 37, 0.12) 44rem),
+    linear-gradient(90deg, transparent, rgba(181, 58, 44, 0.06), transparent);
 }
 
 .stage::after {
   content: "";
   position: absolute;
-  inset: 12px;
-  border: 1px solid rgba(29, 40, 37, 0.18);
+  inset: 13px;
+  border: 1px solid rgba(23, 35, 31, 0.18);
   pointer-events: none;
 }
 
 .hero {
-  min-height: 124px;
-  padding: 28px clamp(22px, 4vw, 56px) 18px;
+  min-height: 150px;
+  padding: 30px clamp(22px, 4.8vw, 72px) 22px;
   display: flex;
   justify-content: space-between;
-  gap: 20px;
+  gap: 26px;
   align-items: end;
-  border-bottom: 1px solid rgba(29, 40, 37, 0.14);
+  border-bottom: 1px solid rgba(23, 35, 31, 0.14);
+  position: relative;
+  z-index: 1;
 }
 
 .seal {
   display: inline-block;
-  margin: 0 0 10px;
-  padding: 4px 9px;
+  margin: 0 0 12px;
+  padding: 5px 10px;
   border: 1px solid var(--cinnabar);
   color: var(--cinnabar);
+  background: rgba(255, 247, 230, 0.64);
   font-size: 0.78rem;
   letter-spacing: 0;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2.1rem, 5vw, 5.8rem);
+  color: var(--ink);
+  font-size: clamp(2.55rem, 5.8vw, 6.4rem);
   font-weight: 500;
-  line-height: 0.95;
+  line-height: 0.92;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.subtitle {
+  max-width: 560px;
+  margin: 16px 0 0;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 .quest-chip {
-  max-width: 320px;
-  padding: 10px 14px;
-  border-left: 4px solid var(--cinnabar);
-  background: rgba(255, 255, 255, 0.32);
-  font-size: 0.95rem;
+  width: min(360px, 100%);
+  padding: 14px 17px;
+  border-left: 5px solid var(--cinnabar);
+  background: rgba(255, 250, 232, 0.75);
+  box-shadow: 0 16px 36px rgba(42, 39, 28, 0.1);
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .game-layout {
   display: grid;
-  grid-template-columns: minmax(230px, 300px) minmax(430px, 1fr) minmax(280px, 360px);
-  gap: 18px;
+  grid-template-columns: minmax(230px, 310px) minmax(430px, 1fr) minmax(280px, 380px);
+  gap: 16px;
   padding: 18px;
   position: relative;
   z-index: 1;
 }
 
 .scroll-panel {
-  min-height: 590px;
+  min-height: 602px;
   padding: 18px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(226, 207, 170, 0.5)),
-    var(--paper);
-  border: 1px solid rgba(76, 57, 27, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    linear-gradient(180deg, rgba(255, 251, 236, 0.82), rgba(232, 205, 150, 0.42)),
+    var(--glass);
+  border: 1px solid rgba(72, 57, 31, 0.25);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+    0 18px 40px rgba(48, 38, 23, 0.08);
+  backdrop-filter: blur(8px);
 }
 
 .panel-heading {
@@ -128,23 +203,37 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid rgba(29, 40, 37, 0.17);
+  padding-bottom: 13px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(23, 35, 31, 0.16);
   color: var(--pine);
 }
 
 .panel-heading span {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
+}
+
+.panel-heading strong {
+  color: var(--cinnabar);
+  font-weight: 500;
 }
 
 .panel-heading button,
 .location-card button,
 .battle-actions button {
-  border: 1px solid rgba(29, 40, 37, 0.32);
+  border: 1px solid rgba(23, 35, 31, 0.34);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--paper-soft);
   padding: 8px 13px;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.panel-heading button:hover,
+.location-card button:hover,
+.battle-actions button:hover {
+  transform: translateY(-1px);
+  background: var(--cinnabar);
+  box-shadow: 0 10px 18px rgba(181, 58, 44, 0.22);
 }
 
 .stat {
@@ -155,22 +244,23 @@ h1 {
 
 meter {
   width: 100%;
-  height: 14px;
+  height: 12px;
 }
 
 meter::-webkit-meter-bar {
-  background: rgba(29, 40, 37, 0.1);
+  background: rgba(23, 35, 31, 0.11);
   border: 0;
-  border-radius: 0;
+  border-radius: 999px;
 }
 
 meter::-webkit-meter-optimum-value {
   background: linear-gradient(90deg, var(--cinnabar), var(--gold));
-  border-radius: 0;
+  border-radius: 999px;
 }
 
 .stat b {
   color: var(--cinnabar);
+  font-weight: 500;
 }
 
 .stat-grid {
@@ -181,16 +271,29 @@ meter::-webkit-meter-optimum-value {
 }
 
 .stat-grid span {
+  min-height: 64px;
   padding: 11px;
-  background: rgba(255, 255, 255, 0.28);
-  border: 1px solid rgba(29, 40, 37, 0.12);
+  display: grid;
+  align-content: space-between;
+  background: rgba(255, 250, 232, 0.56);
+  border: 1px solid rgba(23, 35, 31, 0.12);
+}
+
+.stat-grid em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 0.86rem;
+}
+
+.stat-grid b {
+  font-size: 1.55rem;
 }
 
 .controls {
   display: grid;
   place-items: center;
   gap: 8px;
-  margin: 20px 0 12px;
+  margin: 22px 0 14px;
 }
 
 .controls div {
@@ -201,9 +304,14 @@ meter::-webkit-meter-optimum-value {
 .controls button {
   width: 48px;
   height: 48px;
-  border: 1px solid rgba(29, 40, 37, 0.24);
-  background: rgba(255, 255, 255, 0.42);
-  font-size: 1.35rem;
+  border: 1px solid rgba(23, 35, 31, 0.22);
+  background: rgba(255, 250, 232, 0.62);
+  font-size: 1.3rem;
+}
+
+.controls button:hover {
+  background: var(--pine);
+  color: var(--paper-soft);
 }
 
 .hint {
@@ -213,16 +321,46 @@ meter::-webkit-meter-optimum-value {
 
 .map-wrap {
   position: relative;
-  min-height: 590px;
+  min-height: 602px;
   display: grid;
   place-items: center;
   background:
-    linear-gradient(rgba(29, 40, 37, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(29, 40, 37, 0.06) 1px, transparent 1px),
-    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.35), transparent 30rem);
-  background-size: 48px 48px, 48px 48px, auto;
-  border: 1px solid rgba(29, 40, 37, 0.22);
+    radial-gradient(circle at 48% 46%, rgba(255, 249, 226, 0.6), transparent 24rem),
+    linear-gradient(135deg, rgba(20, 58, 49, 0.18), rgba(181, 58, 44, 0.07), rgba(196, 151, 77, 0.15));
+  border: 1px solid rgba(23, 35, 31, 0.22);
   overflow: hidden;
+}
+
+.map-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.15) 36%, transparent 48%),
+    repeating-linear-gradient(90deg, rgba(23, 35, 31, 0.04) 0 1px, transparent 1px 48px);
+  animation: mapSheen 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes mapSheen {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+
+.map-title {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  z-index: 2;
+  padding: 7px 11px;
+  color: var(--pine);
+  background: rgba(255, 250, 232, 0.72);
+  border: 1px solid rgba(23, 35, 31, 0.16);
+  font-size: 0.9rem;
 }
 
 #gameCanvas {
@@ -230,19 +368,22 @@ meter::-webkit-meter-optimum-value {
   aspect-ratio: 1;
   height: auto;
   display: block;
-  filter: drop-shadow(0 16px 20px rgba(38, 31, 20, 0.16));
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 22px 28px rgba(34, 28, 18, 0.18));
 }
 
 .location-card {
   position: absolute;
   left: 18px;
   bottom: 18px;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: rgba(244, 234, 210, 0.9);
-  border: 1px solid rgba(29, 40, 37, 0.26);
+  background: rgba(255, 250, 232, 0.9);
+  border: 1px solid rgba(23, 35, 31, 0.2);
   box-shadow: 0 14px 32px rgba(38, 31, 20, 0.12);
 }
 
@@ -253,16 +394,16 @@ meter::-webkit-meter-optimum-value {
 }
 
 .story {
-  min-height: 150px;
+  min-height: 162px;
   margin-bottom: 14px;
-  padding: 15px;
+  padding: 16px;
   border-left: 4px solid var(--gold);
-  background: rgba(255, 255, 255, 0.28);
-  line-height: 1.75;
+  background: rgba(255, 250, 232, 0.5);
+  line-height: 1.8;
 }
 
 .journal {
-  max-height: 285px;
+  max-height: 292px;
   overflow: auto;
   margin: 0;
   padding-left: 22px;
@@ -294,7 +435,9 @@ meter::-webkit-meter-optimum-value {
   display: grid;
   place-items: center;
   padding: 18px;
-  background: rgba(29, 40, 37, 0.62);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 246, 220, 0.2), transparent 24rem),
+    rgba(15, 25, 21, 0.72);
   z-index: 10;
 }
 
@@ -303,19 +446,113 @@ meter::-webkit-meter-optimum-value {
 }
 
 .battle-card {
-  width: min(520px, 100%);
+  width: min(590px, 100%);
   padding: 28px;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.48), transparent),
+    linear-gradient(145deg, rgba(255, 251, 236, 0.92), rgba(223, 198, 146, 0.82)),
     var(--paper);
-  border: 1px solid rgba(244, 234, 210, 0.5);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 245, 218, 0.56);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.36);
 }
 
 .battle-card h2 {
-  margin: 0 0 20px;
-  font-size: 2.4rem;
+  margin: 0 0 18px;
+  font-size: 2.55rem;
   font-weight: 500;
+}
+
+.battle-stage {
+  position: relative;
+  height: 150px;
+  margin: 0 0 18px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.25), transparent),
+    radial-gradient(ellipse at 50% 100%, rgba(23, 35, 31, 0.22), transparent 58%),
+    rgba(255, 250, 232, 0.35);
+  border: 1px solid rgba(23, 35, 31, 0.14);
+}
+
+.fighter {
+  position: absolute;
+  bottom: 26px;
+  width: 58px;
+  height: 92px;
+  animation: fighterBreathe 900ms ease-in-out infinite alternate;
+}
+
+.fighter::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.fighter::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  width: 32px;
+  height: 54px;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 84% 100%, 16% 100%);
+}
+
+.hero-fighter {
+  left: 86px;
+}
+
+.enemy-fighter {
+  right: 86px;
+  transform: scaleX(-1);
+}
+
+.blade {
+  position: absolute;
+  left: 44px;
+  top: 36px;
+  width: 78px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--cinnabar), rgba(255, 255, 255, 0.9));
+  transform: rotate(-14deg);
+  transform-origin: left center;
+}
+
+.slash {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 150px;
+  height: 34px;
+  border-top: 3px solid rgba(181, 58, 44, 0.58);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  animation: slashPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes fighterBreathe {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes slashPulse {
+  0%, 100% {
+    opacity: 0.16;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 0.72;
+    scale: 1.05;
+  }
 }
 
 .duel {
@@ -331,7 +568,7 @@ meter::-webkit-meter-optimum-value {
 
 #battleLog {
   min-height: 74px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: var(--ink);
 }
 
@@ -381,6 +618,7 @@ meter::-webkit-meter-optimum-value {
   .hero {
     align-items: start;
     flex-direction: column;
+    padding: 28px 22px 20px;
   }
 
   .game-layout {
@@ -393,12 +631,28 @@ meter::-webkit-meter-optimum-value {
   }
 
   h1 {
-    font-size: 2.3rem;
+    font-size: 2.65rem;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
   }
 
   .location-card {
     right: 12px;
     left: 12px;
     justify-content: space-between;
+  }
+
+  .battle-stage {
+    height: 124px;
+  }
+
+  .hero-fighter {
+    left: 42px;
+  }
+
+  .enemy-fighter {
+    right: 42px;
   }
 }

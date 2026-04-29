@@ -7,12 +7,18 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <div class="ambient-layer" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
     <main class="shell">
       <section class="stage" aria-label="游戏区域">
         <header class="hero">
           <div>
             <p class="seal">归山派遗卷</p>
             <h1>鸣玉山：听雨诀</h1>
+            <p class="subtitle">水墨山川里的一夜归山，一卷心法，一场剑冢试炼。</p>
           </div>
           <div class="quest-chip" id="questChip">主线：回到山门</div>
         </header>
@@ -34,10 +40,10 @@
               <b id="mpText">60 / 60</b>
             </div>
             <div class="stat-grid">
-              <span>攻击 <b id="attackText">18</b></span>
-              <span>防御 <b id="defenseText">7</b></span>
-              <span>悟性 <b id="insightText">1</b></span>
-              <span>线索 <b id="clueText">0</b></span>
+              <span><em>攻击</em><b id="attackText">18</b></span>
+              <span><em>防御</em><b id="defenseText">7</b></span>
+              <span><em>悟性</em><b id="insightText">1</b></span>
+              <span><em>线索</em><b id="clueText">0</b></span>
             </div>
             <div class="controls">
               <button data-move="up" aria-label="向上移动">↑</button>
@@ -51,6 +57,7 @@
           </aside>
 
           <section class="map-wrap" aria-label="鸣玉山地图">
+            <div class="map-title">鸣玉山势图</div>
             <canvas id="gameCanvas" width="768" height="768"></canvas>
             <div class="location-card" id="locationCard">
               <span id="locationName">山门</span>
@@ -78,6 +85,15 @@
       <section class="battle-card">
         <p class="seal">剑冢试炼</p>
         <h2 id="enemyName">守碑人</h2>
+        <div class="battle-stage" aria-hidden="true">
+          <div class="fighter hero-fighter">
+            <span class="blade"></span>
+          </div>
+          <div class="slash"></div>
+          <div class="fighter enemy-fighter">
+            <span class="blade"></span>
+          </div>
+        </div>
         <div class="duel">
           <div>
             <span>你</span>
