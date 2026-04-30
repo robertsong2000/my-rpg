@@ -473,54 +473,25 @@ meter::-webkit-meter-optimum-value {
   border: 1px solid rgba(23, 35, 31, 0.14);
 }
 
-.fighter {
+.battle-sprite {
   position: absolute;
   bottom: 26px;
-  width: 58px;
-  height: 92px;
+  width: auto;
+  height: 96px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.22));
   animation: fighterBreathe 900ms ease-in-out infinite alternate;
 }
 
-.fighter::before {
-  content: "";
-  position: absolute;
-  left: 18px;
-  top: 6px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--ink);
-}
-
-.fighter::after {
-  content: "";
-  position: absolute;
-  left: 13px;
-  top: 30px;
-  width: 32px;
-  height: 54px;
-  background: var(--ink);
-  clip-path: polygon(50% 0, 84% 100%, 16% 100%);
-}
-
-.hero-fighter {
+.hero-battle-sprite {
   left: 86px;
+  height: 76px;
 }
 
-.enemy-fighter {
+.enemy-battle-sprite {
   right: 86px;
-  transform: scaleX(-1);
-}
-
-.blade {
-  position: absolute;
-  left: 44px;
-  top: 36px;
-  width: 78px;
-  height: 4px;
-  background: linear-gradient(90deg, var(--cinnabar), rgba(255, 255, 255, 0.9));
-  transform: rotate(-14deg);
-  transform-origin: left center;
+  height: 112px;
 }
 
 .slash {
@@ -648,11 +619,11 @@ meter::-webkit-meter-optimum-value {
     height: 124px;
   }
 
-  .hero-fighter {
+  .hero-battle-sprite {
     left: 42px;
   }
 
-  .enemy-fighter {
+  .enemy-battle-sprite {
     right: 42px;
   }
 }

@@ -10,6 +10,16 @@ const animation = {
   strikeAt: 0
 };
 
+const sprites = {
+  hero: new Image()
+};
+window.sprites = sprites;
+sprites.hero.src = "assets/sprites/hero_walk/sheet-transparent.png";
+sprites.hero.loaded = false;
+sprites.hero.addEventListener("load", () => {
+  sprites.hero.loaded = true;
+});
+
 const terrain = [
   ["m", "m", "b", "b", "p", "p", "m", "m"],
   ["m", "b", "b", "p", "p", "f", "f", "m"],
@@ -250,7 +260,7 @@ function drawPoint(x, y, point, time) {
   ctx.restore();
 }
 
-function drawPlayer(time) {
+function drawProceduralPlayer(time) {
   const cx = state.player.x * TILE + TILE / 2;
   const cy = state.player.y * TILE + TILE / 2;
   const moving = time - animation.lastMoveAt < 260;
@@ -301,6 +311,44 @@ function drawPlayer(time) {
   ctx.moveTo(-23, 3);
   ctx.lineTo(24, -2);
   ctx.stroke();
+  ctx.restore();
+}
+
+function drawPlayer(time) {
+  const cx = state.player.x * TILE + TILE / 2;
+  const cy = state.player.y * TILE + TILE / 2;
+  const moving = time - animation.lastMoveAt < 280;
+  const framePhase = moving ? Math.floor(time / 120) % 4 : 0;
+  const row = { down: 0, left: 1, right: 2, up: 3 }[animation.facing];
+
+  if (!sprites.hero.loaded || !sprites.hero.naturalWidth) {
+    drawProceduralPlayer(time);
+    return;
+  }
+
+  const sourceW = sprites.hero.naturalWidth / 4;
+  const sourceH = sprites.hero.naturalHeight / 4;
+  const drawH = 58 + Math.sin(time / 480) * 2;
+  const drawW = drawH * (sourceW / sourceH);
+  const bob = moving ? Math.abs(Math.sin(time / 58)) * -5 : Math.sin(time / 480) * -2;
+
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 32, 24, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    sprites.hero,
+    framePhase * sourceW,
+    row * sourceH,
+    sourceW,
+    sourceH,
+    cx - drawW / 2,
+    cy - drawH / 2 + bob,
+    drawW,
+    drawH
+  );
   ctx.restore();
 }
 
