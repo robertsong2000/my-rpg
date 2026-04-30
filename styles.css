@@ -289,6 +289,15 @@ meter::-webkit-meter-optimum-value {
   font-size: 1.55rem;
 }
 
+.save-status {
+  margin: 0;
+  padding: 9px 11px;
+  color: var(--pine);
+  background: rgba(255, 250, 232, 0.5);
+  border-left: 3px solid var(--gold);
+  font-size: 0.9rem;
+}
+
 .controls {
   display: grid;
   place-items: center;
@@ -541,6 +550,15 @@ meter::-webkit-meter-optimum-value {
   min-height: 74px;
   line-height: 1.75;
   color: var(--ink);
+}
+
+.enemy-intent {
+  margin: -6px 0 14px;
+  padding: 10px 12px;
+  color: var(--pine);
+  background: rgba(255, 250, 232, 0.56);
+  border-left: 4px solid var(--cinnabar);
+  line-height: 1.6;
 }
 
 .battle-actions {

@@ -1,8 +1,15 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-const TILE = 96;
-const MAP_SIZE = 8;
+const gameData = window.GAME_DATA;
+const TILE = gameData.tileSize;
+const MAP_SIZE = gameData.mapSize;
+const terrain = gameData.terrain;
+const points = gameData.points;
+const loreChunks = gameData.loreChunks;
+const events = gameData.events;
+const enemies = gameData.enemies;
+const STORAGE_KEY = "mingyu-mountain-save-v2";
 const animation = {
   frame: 0,
   lastMoveAt: 0,
@@ -25,63 +32,6 @@ sprites.map.loaded = false;
 sprites.map.addEventListener("load", () => {
   sprites.map.loaded = true;
 });
-
-const terrain = [
-  ["m", "m", "b", "b", "p", "p", "m", "m"],
-  ["m", "b", "b", "p", "p", "f", "f", "m"],
-  ["b", "b", "p", "p", "p", "f", "f", "m"],
-  ["w", "p", "p", "g", "p", "p", "f", "m"],
-  ["w", "w", "p", "p", "p", "p", "s", "m"],
-  ["m", "p", "p", "p", "t", "p", "p", "m"],
-  ["m", "b", "p", "r", "p", "p", "p", "m"],
-  ["m", "m", "b", "p", "p", "m", "m", "m"]
-];
-
-const points = {
-  "3,3": { name: "山门", type: "gate", action: "叩门" },
-  "5,1": { name: "竹林", type: "bamboo", action: "寻痕" },
-  "4,5": { name: "茶亭", type: "tea", action: "歇脚" },
-  "1,5": { name: "古碑", type: "stele", action: "观碑" },
-  "6,4": { name: "剑冢", type: "tomb", action: "入冢" }
-};
-
-const loreChunks = {
-  intro: {
-    source: "山门",
-    tags: ["main", "origin"],
-    text: "你在鸣玉山门前醒来，旧匾半坠，雨声像有人在远处练剑。师门失传的《听雨诀》或许仍在山中。"
-  },
-  bambooScar: {
-    source: "竹林",
-    tags: ["clue", "sword"],
-    text: "竹节上有三道细痕，深浅如雨落檐角。那是归山派内门剑路，指向山腰古碑。"
-  },
-  teaRumor: {
-    source: "茶亭",
-    tags: ["rest", "rumor"],
-    text: "茶亭老人说，剑冢只认两样东西：读得懂碑的人，和守得住心的人。你恢复了气血与内力。"
-  },
-  steleCipher: {
-    source: "古碑",
-    tags: ["clue", "cipher"],
-    text: "碑阴刻着四字：听雨不争。你悟到剑招并非求快，而是等对手力尽的一瞬。"
-  },
-  tombWarning: {
-    source: "剑冢",
-    tags: ["battle", "trial"],
-    text: "剑冢风冷，残碑之后有人执木剑而立。他不问姓名，只问你是否带着竹痕与碑意而来。"
-  },
-  victory: {
-    source: "剑冢",
-    tags: ["ending", "manual"],
-    text: "守碑人收剑，石匣自开。《听雨诀》没有招式，只有一句话：雨落万物，各成其声。"
-  },
-  defeat: {
-    source: "剑冢",
-    tags: ["failure", "recovery"],
-    text: "你被木剑点中心口。再醒来时已回山门，线索仍在，心气未散。"
-  }
-};
 
 const state = {
   turn: 1,
@@ -123,6 +73,7 @@ const el = {
   storyText: document.getElementById("storyText"),
   journalList: document.getElementById("journalList"),
   debugText: document.getElementById("debugText"),
+  saveStatus: document.getElementById("saveStatus"),
   resetButton: document.getElementById("resetButton"),
   battleModal: document.getElementById("battleModal"),
   enemyName: document.getElementById("enemyName"),
@@ -130,6 +81,7 @@ const el = {
   battleEnemyHp: document.getElementById("battleEnemyHp"),
   battleEnemyLabel: document.getElementById("battleEnemyLabel"),
   battleLog: document.getElementById("battleLog"),
+  enemyIntent: document.getElementById("enemyIntent"),
   strikeButton: document.getElementById("strikeButton"),
   skillButton: document.getElementById("skillButton"),
   guardButton: document.getElementById("guardButton")
@@ -165,6 +117,72 @@ function currentQuest() {
   if (!state.flags.heardTeaRumor) return "主线：去茶亭打听剑冢旧事";
   if (!state.flags.readStele) return "主线：去古碑解读门派暗语";
   return "主线：前往剑冢接受试炼";
+}
+
+function currentTargetType() {
+  if (state.flags.wonTrial) return "gate";
+  if (!state.flags.foundBambooScar) return "bamboo";
+  if (!state.flags.heardTeaRumor) return "tea";
+  if (!state.flags.readStele) return "stele";
+  return "tomb";
+}
+
+function requirementsMet(requirements = []) {
+  return requirements.every((flag) => state.flags[flag]);
+}
+
+function applyEventEffects(event) {
+  if (event.repeatableEffect === "restore") {
+    state.player.hp = state.player.maxHp;
+    state.player.mp = state.player.maxMp;
+  }
+
+  if (event.effects) Object.assign(state.player, event.effects);
+}
+
+function getSavePayload() {
+  return {
+    version: 2,
+    savedAt: Date.now(),
+    turn: state.turn,
+    player: { ...state.player },
+    flags: { ...state.flags },
+    journal: state.journal.slice(0, 40)
+  };
+}
+
+function saveGame() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getSavePayload()));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function loadSavedGame() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (saved.version !== 2 || !saved.player || !saved.flags) return false;
+    state.turn = saved.turn || 1;
+    Object.assign(state.player, saved.player);
+    Object.assign(state.flags, saved.flags);
+    state.journal = Array.isArray(saved.journal) ? saved.journal : [];
+    state.battle = null;
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function clearSave() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    // Ignore storage failures so the game still resets in private contexts.
+  }
 }
 
 function drawTile(x, y, type, time) {
@@ -244,12 +262,22 @@ function drawPoint(x, y, point, time) {
   const cx = x * TILE + TILE / 2;
   const cy = y * TILE + TILE / 2;
   const pulse = 1 + Math.sin(time / 420 + x + y) * 0.08;
+  const isTarget = point.type === currentTargetType();
   ctx.save();
   ctx.globalAlpha = 0.45;
-  ctx.fillStyle = "#fff4cf";
+  ctx.fillStyle = isTarget ? "rgba(181, 58, 44, 0.34)" : "#fff4cf";
   ctx.beginPath();
-  ctx.arc(cx, cy, 34 * pulse, 0, Math.PI * 2);
+  ctx.arc(cx, cy, (isTarget ? 42 : 34) * pulse, 0, Math.PI * 2);
   ctx.fill();
+  if (isTarget) {
+    ctx.strokeStyle = "rgba(181, 58, 44, 0.76)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 7]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 45 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.globalAlpha = 1;
   ctx.fillStyle = "rgba(244, 234, 210, 0.92)";
   ctx.strokeStyle = "#ad3326";
@@ -422,57 +450,48 @@ function act() {
     return;
   }
 
-  if (point.type === "gate") {
-    state.flags.visitedGate = true;
-    setStory("intro");
-    addJournal("intro", "重返鸣玉山。");
+  const event = events[point.type];
+  if (!event) {
+    el.storyText.textContent = "此处只有风声掠过草木。";
+    updateUI();
+    return;
   }
 
-  if (point.type === "bamboo") {
-    state.flags.foundBambooScar = true;
-    setStory("bambooScar");
-    addJournal("bambooScar", "发现三道剑痕。");
+  if (!requirementsMet(event.requires)) {
+    setStory(event.blockedLoreId);
+    updateUI();
+    return;
   }
 
-  if (point.type === "tea") {
-    state.flags.heardTeaRumor = true;
-    state.player.hp = state.player.maxHp;
-    state.player.mp = state.player.maxMp;
-    setStory("teaRumor");
-    addJournal("teaRumor", "在茶亭恢复并听得旧闻。");
+  if (event.startsBattle && !state.flags[event.flag]) {
+    setStory(event.loreId);
+    addJournal(event.loreId, event.note);
+    startBattle();
+    updateUI();
+    return;
   }
 
-  if (point.type === "stele") {
-    state.flags.readStele = true;
-    state.player.insight = 2;
-    state.player.attack = 22;
-    setStory("steleCipher");
-    addJournal("steleCipher", "读懂碑阴暗语。");
-  }
+  const alreadyDone = Boolean(event.flag && state.flags[event.flag]);
+  applyEventEffects(event);
+  setStory(alreadyDone ? event.repeatLoreId : event.loreId);
 
-  if (point.type === "tomb") {
-    if (!state.flags.foundBambooScar || !state.flags.readStele) {
-      setStory("tombWarning");
-      addJournal("tombWarning", "剑冢尚未认可你的来意。");
-    } else if (!state.flags.wonTrial) {
-      setStory("tombWarning");
-      addJournal("tombWarning", "守碑人现身。");
-      startBattle();
-    } else {
-      setStory("victory");
-    }
+  if (!alreadyDone && event.flag) {
+    state.flags[event.flag] = true;
+    addJournal(event.loreId, event.note);
   }
 
   updateUI();
 }
 
 function startBattle() {
+  const guardian = enemies.guardian;
   state.battle = {
-    name: "守碑人",
-    hp: 90,
-    maxHp: 90,
-    attack: 16,
-    defense: 6,
+    name: guardian.name,
+    hp: guardian.hp,
+    maxHp: guardian.hp,
+    attack: guardian.attack,
+    defense: guardian.defense,
+    intentIndex: 0,
     guarding: false
   };
   el.enemyName.textContent = state.battle.name;
@@ -480,6 +499,15 @@ function startBattle() {
   el.battleLog.textContent = "守碑人横剑于前：能听见雨声，再入此冢。";
   el.battleModal.classList.remove("hidden");
   updateBattleUI();
+}
+
+function currentEnemyIntent() {
+  const intent = enemies.guardian.intents[state.battle.intentIndex % enemies.guardian.intents.length];
+  return intent || enemies.guardian.intents[0];
+}
+
+function advanceEnemyIntent() {
+  state.battle.intentIndex = (state.battle.intentIndex + 1) % enemies.guardian.intents.length;
 }
 
 function playerAttack(kind) {
@@ -490,6 +518,7 @@ function playerAttack(kind) {
 
   if (kind === "strike") {
     damage = Math.max(8, state.player.attack - state.battle.defense + randomInt(0, 6));
+    if (currentEnemyIntent().id === "recover") damage += 6;
     log = `你使出破风一剑，木剑震鸣，造成 ${damage} 点伤害。`;
   }
 
@@ -520,17 +549,29 @@ function playerAttack(kind) {
 }
 
 function enemyTurn(prefix) {
-  const guardReduction = state.battle.guarding ? 9 : 0;
-  const damage = Math.max(4, state.battle.attack - state.player.defense - guardReduction + randomInt(0, 7));
+  const intent = currentEnemyIntent();
+  if (intent.heal && !state.battle.guarding) {
+    state.battle.hp = Math.min(state.battle.maxHp, state.battle.hp + intent.heal);
+  }
+  const guardReduction = state.battle.guarding ? (intent.id === "heavy" ? 18 : 10) : 0;
+  const damage = Math.max(3, state.battle.attack + intent.damageBonus - state.player.defense - guardReduction + randomInt(0, 7));
   state.player.hp = Math.max(0, state.player.hp - damage);
+  const counter = state.battle.guarding && intent.id === "heavy" ? 12 : 0;
+  if (counter) state.battle.hp = Math.max(0, state.battle.hp - counter);
   state.battle.guarding = false;
-  el.battleLog.textContent = `${prefix} 守碑人还剑一点，你受 ${damage} 点伤害。`;
+  el.battleLog.textContent = `${prefix} ${intent.text} 你受 ${damage} 点伤害${counter ? `，守心反震 ${counter} 点` : ""}。`;
 
   if (state.player.hp <= 0) {
     loseBattle();
     return;
   }
 
+  if (state.battle.hp <= 0) {
+    winBattle(el.battleLog.textContent);
+    return;
+  }
+
+  advanceEnemyIntent();
   updateBattleUI();
   updateUI();
 }
@@ -565,10 +606,12 @@ function randomInt(min, max) {
 
 function updateBattleUI() {
   if (!state.battle) return;
+  const intent = currentEnemyIntent();
   el.battlePlayerHp.max = state.player.maxHp;
   el.battlePlayerHp.value = state.player.hp;
   el.battleEnemyHp.max = state.battle.maxHp;
   el.battleEnemyHp.value = state.battle.hp;
+  el.enemyIntent.textContent = `敌意：${intent.label}。${intent.text}`;
 }
 
 function updateUI() {
@@ -588,6 +631,7 @@ function updateUI() {
   el.defenseText.textContent = state.player.defense;
   el.insightText.textContent = state.player.insight;
   el.clueText.textContent = clueCount();
+  el.saveStatus.textContent = state.battle ? "战斗中暂停存档" : `已存档 · 第 ${Math.max(1, state.turn - 1)} 记`;
 
   el.journalList.innerHTML = state.journal
     .map((entry) => `<li>${entry.note}<small>${entry.location} · ${entry.loreId} · 第 ${entry.turn} 记</small></li>`)
@@ -599,14 +643,18 @@ function updateUI() {
       location: point ? point.name : "山径",
       flags: state.flags,
       clues: clueCount(),
-      battle: state.battle ? state.battle.name : null
+      target: currentTargetType(),
+      battle: state.battle ? { name: state.battle.name, intent: currentEnemyIntent().id } : null
     },
     null,
     2
   );
+
+  if (!state.battle) saveGame();
 }
 
 function resetGame() {
+  clearSave();
   state.turn = 1;
   Object.assign(state.player, {
     x: 3,
@@ -620,7 +668,7 @@ function resetGame() {
     insight: 1
   });
   Object.assign(state.flags, {
-    visitedGate: false,
+    visitedGate: true,
     foundBambooScar: false,
     heardTeaRumor: false,
     readStele: false,
@@ -632,6 +680,18 @@ function resetGame() {
   setStory("intro");
   addJournal("intro", "山门初醒。");
   updateUI();
+}
+
+function initGame() {
+  if (loadSavedGame()) {
+    const lastEntry = state.journal[0];
+    el.battleModal.classList.add("hidden");
+    el.storyText.textContent = lastEntry ? lastEntry.text : loreChunks.intro.text;
+    updateUI();
+    return;
+  }
+
+  resetGame();
 }
 
 document.querySelectorAll("[data-move]").forEach((button) => {
@@ -672,7 +732,7 @@ el.strikeButton.addEventListener("click", () => playerAttack("strike"));
 el.skillButton.addEventListener("click", () => playerAttack("skill"));
 el.guardButton.addEventListener("click", () => playerAttack("guard"));
 
-resetGame();
+initGame();
 
 function animationLoop(time) {
   animation.frame = time;
