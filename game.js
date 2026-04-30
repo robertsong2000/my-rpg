@@ -11,13 +11,19 @@ const animation = {
 };
 
 const sprites = {
-  hero: new Image()
+  hero: new Image(),
+  map: new Image()
 };
 window.sprites = sprites;
 sprites.hero.src = "assets/sprites/hero_walk/sheet-transparent.png";
 sprites.hero.loaded = false;
 sprites.hero.addEventListener("load", () => {
   sprites.hero.loaded = true;
+});
+sprites.map.src = "assets/maps/mingyu-mountain.png";
+sprites.map.loaded = false;
+sprites.map.addEventListener("load", () => {
+  sprites.map.loaded = true;
 });
 
 const terrain = [
@@ -26,7 +32,7 @@ const terrain = [
   ["b", "b", "p", "p", "p", "f", "f", "m"],
   ["w", "p", "p", "g", "p", "p", "f", "m"],
   ["w", "w", "p", "p", "p", "p", "s", "m"],
-  ["m", "w", "p", "p", "t", "p", "p", "m"],
+  ["m", "p", "p", "p", "t", "p", "p", "m"],
   ["m", "b", "p", "r", "p", "p", "p", "m"],
   ["m", "m", "b", "p", "p", "m", "m", "m"]
 ];
@@ -35,7 +41,7 @@ const points = {
   "3,3": { name: "山门", type: "gate", action: "叩门" },
   "5,1": { name: "竹林", type: "bamboo", action: "寻痕" },
   "4,5": { name: "茶亭", type: "tea", action: "歇脚" },
-  "3,6": { name: "古碑", type: "stele", action: "观碑" },
+  "1,5": { name: "古碑", type: "stele", action: "观碑" },
   "6,4": { name: "剑冢", type: "tomb", action: "入冢" }
 };
 
@@ -369,8 +375,14 @@ function drawAtmosphere(time) {
 
 function renderMap(time = performance.now()) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (let y = 0; y < MAP_SIZE; y += 1) {
-    for (let x = 0; x < MAP_SIZE; x += 1) drawTile(x, y, terrain[y][x], time);
+  if (sprites.map.loaded && sprites.map.naturalWidth) {
+    ctx.drawImage(sprites.map, 0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(17, 35, 31, 0.08)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  } else {
+    for (let y = 0; y < MAP_SIZE; y += 1) {
+      for (let x = 0; x < MAP_SIZE; x += 1) drawTile(x, y, terrain[y][x], time);
+    }
   }
   Object.entries(points).forEach(([key, point]) => {
     const [x, y] = key.split(",").map(Number);
