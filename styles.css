@@ -157,11 +157,12 @@ button {
 }
 
 #gameCanvas {
-  width: min(92vmin, calc(100vw - 28px));
-  height: min(92vmin, calc(100vh - 28px));
+  width: min(118vmin, calc(100vw - 16px));
+  height: min(118vmin, calc(100vh - 16px));
   display: block;
   position: relative;
   z-index: 1;
+  transform: translateY(-1vh);
   border: 1px solid rgba(255, 238, 198, 0.35);
   box-shadow:
     0 36px 90px rgba(0, 0, 0, 0.42),
@@ -339,7 +340,7 @@ meter::-webkit-meter-optimum-value {
 
 .location-card {
   left: 50%;
-  bottom: 238px;
+  bottom: 214px;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -374,7 +375,7 @@ meter::-webkit-meter-optimum-value {
 
 .journal-panel {
   left: 50%;
-  bottom: 26px;
+  bottom: 18px;
   transform: translateX(-50%);
   width: min(880px, calc(100vw - 340px));
   min-height: 166px;
@@ -629,8 +630,9 @@ meter::-webkit-meter-optimum-value {
 
 @media (max-width: 980px) {
   #gameCanvas {
-    width: min(106vmin, calc(100vw - 16px));
-    height: min(106vmin, calc(100vh - 16px));
+    width: min(128vmin, calc(100vw - 8px));
+    height: min(128vmin, calc(100vh - 8px));
+    transform: translateY(-1vh);
   }
 
   .game-title {
@@ -665,7 +667,7 @@ meter::-webkit-meter-optimum-value {
   }
 
   .location-card {
-    bottom: 188px;
+    bottom: 176px;
   }
 
   .controls {
@@ -717,9 +719,9 @@ meter::-webkit-meter-optimum-value {
   }
 
   #gameCanvas {
-    width: 112vmin;
-    height: 112vmin;
-    transform: translateY(-2vh);
+    width: 136vmin;
+    height: 136vmin;
+    transform: translateY(1vh);
   }
 
   .location-card {
