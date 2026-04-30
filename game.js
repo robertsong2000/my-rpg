@@ -93,9 +93,41 @@ const el = {
   battleEnemyLabel: document.getElementById("battleEnemyLabel"),
   battleLog: document.getElementById("battleLog"),
   enemyIntent: document.getElementById("enemyIntent"),
+  battleStage: document.querySelector(".battle-stage"),
+  techniqueName: document.getElementById("techniqueName"),
+  techniqueDetail: document.getElementById("techniqueDetail"),
+  enemyDamage: document.getElementById("enemyDamage"),
+  heroDamage: document.getElementById("heroDamage"),
   strikeButton: document.getElementById("strikeButton"),
   skillButton: document.getElementById("skillButton"),
   guardButton: document.getElementById("guardButton")
+};
+
+const battleMoves = {
+  strike: {
+    name: "破风一剑",
+    detail: "以快剑压进，专破回息空门。"
+  },
+  skill: {
+    name: "听雨式",
+    detail: "以内力听势，雨线成剑，后发先至。"
+  },
+  guard: {
+    name: "守心归息",
+    detail: "沉肩敛息，以守势化去重剑。"
+  },
+  enemyHeavy: {
+    name: "守碑人·沉碑势",
+    detail: "木剑压身，势重如碑。"
+  },
+  enemyRecover: {
+    name: "守碑人·回息",
+    detail: "收剑入静，气机回转。"
+  },
+  victory: {
+    name: "听雨诀",
+    detail: "雨落万物，各成其声。"
+  }
 };
 
 function getPoint() {
@@ -596,11 +628,14 @@ function startBattle() {
     attack: guardian.attack,
     defense: guardian.defense,
     intentIndex: 0,
-    guarding: false
+    guarding: false,
+    animating: false
   };
   el.enemyName.textContent = state.battle.name;
   el.battleEnemyLabel.textContent = state.battle.name;
   el.battleLog.textContent = "守碑人横剑于前：能听见雨声，再入此冢。";
+  showBattleTechnique("守碑人现身", "辨清敌意，再决定出招。");
+  resetBattleEffects();
   el.battleModal.classList.remove("hidden");
   updateBattleUI();
 }
@@ -614,47 +649,112 @@ function advanceEnemyIntent() {
   state.battle.intentIndex = (state.battle.intentIndex + 1) % enemies.guardian.intents.length;
 }
 
+function setBattleButtonsDisabled(disabled) {
+  [el.strikeButton, el.skillButton, el.guardButton].forEach((button) => {
+    button.disabled = disabled;
+  });
+}
+
+function showBattleTechnique(name, detail) {
+  el.techniqueName.textContent = name;
+  el.techniqueDetail.textContent = detail;
+}
+
+function resetBattleEffects() {
+  el.battleStage.classList.remove(
+    "action-strike",
+    "action-skill",
+    "action-guard",
+    "enemy-heavy",
+    "enemy-recover",
+    "show-enemy-damage",
+    "show-hero-damage"
+  );
+  el.enemyDamage.textContent = "";
+  el.heroDamage.textContent = "";
+}
+
+function playBattleEffect({ kind, enemyDamage = 0, heroDamage = 0, intentId = "" }) {
+  resetBattleEffects();
+  // Force a layout pass so repeated uses of the same move replay the CSS animation.
+  void el.battleStage.offsetWidth;
+
+  const classes = [];
+  if (kind === "strike") classes.push("action-strike");
+  if (kind === "skill") classes.push("action-skill");
+  if (kind === "guard") classes.push("action-guard");
+  if (intentId === "heavy") classes.push("enemy-heavy");
+  if (intentId === "recover") classes.push("enemy-recover");
+  if (enemyDamage > 0) {
+    el.enemyDamage.textContent = `-${enemyDamage}`;
+    classes.push("show-enemy-damage");
+  }
+  if (heroDamage > 0) {
+    el.heroDamage.textContent = `-${heroDamage}`;
+    classes.push("show-hero-damage");
+  }
+  if (classes.length) el.battleStage.classList.add(...classes);
+}
+
 function playerAttack(kind) {
-  if (!state.battle) return;
+  if (!state.battle || state.battle.animating) return;
   let log = "";
   let damage = 0;
+  let moveDetail = "";
   animation.strikeAt = performance.now();
+  const intent = currentEnemyIntent();
 
   if (kind === "strike") {
     damage = Math.max(8, state.player.attack - state.battle.defense + randomInt(0, 6));
-    if (currentEnemyIntent().id === "recover") damage += 6;
-    log = `你使出破风一剑，木剑震鸣，造成 ${damage} 点伤害。`;
+    if (intent.id === "recover") damage += 6;
+    moveDetail = intent.id === "recover" ? "趁守碑人回息，一剑切入空门。" : battleMoves.strike.detail;
+    log = `你使出「破风一剑」，剑光横过残碑，造成 ${damage} 点伤害。`;
   }
 
   if (kind === "skill") {
     if (state.player.mp < 18) {
       el.battleLog.textContent = "内力不足，听雨式未能成形。";
+      showBattleTechnique("听雨式未成", "丹田内息不足，剑势散在雨声里。");
+      playBattleEffect({ kind: "guard" });
       return;
     }
     state.player.mp -= 18;
     damage = Math.max(16, state.player.attack + state.player.insight * 8 - state.battle.defense + randomInt(2, 10));
-    log = `你闭息听雨，剑势后发先至，造成 ${damage} 点伤害。`;
+    if (intent.id === "heavy") damage += state.player.insight * 3;
+    moveDetail = intent.id === "heavy" ? "你听出重剑落点，以雨线截断蓄势。" : battleMoves.skill.detail;
+    log = `你运起「听雨式」，雨线如剑，造成 ${damage} 点伤害。`;
   }
 
   if (kind === "guard") {
     state.battle.guarding = true;
     state.player.mp = Math.min(state.player.maxMp, state.player.mp + 10);
-    log = "你沉肩守心，调匀内息，准备承受下一击。";
+    moveDetail = battleMoves.guard.detail;
+    log = "你使出「守心归息」，调匀内息，准备承受下一击。";
   } else {
     state.battle.hp = Math.max(0, state.battle.hp - damage);
   }
+
+  showBattleTechnique(battleMoves[kind].name, moveDetail || battleMoves[kind].detail);
+  playBattleEffect({ kind, enemyDamage: damage, intentId: intent.id });
+  el.battleLog.textContent = log;
 
   if (state.battle.hp <= 0) {
     winBattle(log);
     return;
   }
 
-  enemyTurn(log);
+  state.battle.animating = true;
+  setBattleButtonsDisabled(true);
+  updateBattleUI();
+  updateUI();
+  setTimeout(() => enemyTurn(log), 520);
 }
 
 function enemyTurn(prefix) {
+  if (!state.battle) return;
   const intent = currentEnemyIntent();
-  if (intent.heal && !state.battle.guarding) {
+  const healed = intent.heal && !state.battle.guarding ? intent.heal : 0;
+  if (healed) {
     state.battle.hp = Math.min(state.battle.maxHp, state.battle.hp + intent.heal);
   }
   const guardReduction = state.battle.guarding ? (intent.id === "heavy" ? 18 : 10) : 0;
@@ -663,7 +763,10 @@ function enemyTurn(prefix) {
   const counter = state.battle.guarding && intent.id === "heavy" ? 12 : 0;
   if (counter) state.battle.hp = Math.max(0, state.battle.hp - counter);
   state.battle.guarding = false;
-  el.battleLog.textContent = `${prefix} ${intent.text} 你受 ${damage} 点伤害${counter ? `，守心反震 ${counter} 点` : ""}。`;
+  const enemyMove = intent.id === "heavy" ? battleMoves.enemyHeavy : intent.id === "recover" ? battleMoves.enemyRecover : null;
+  if (enemyMove) showBattleTechnique(enemyMove.name, enemyMove.detail);
+  playBattleEffect({ kind: counter ? "guard" : "", enemyDamage: counter, heroDamage: damage, intentId: intent.id });
+  el.battleLog.textContent = `${prefix} ${intent.text} 你受 ${damage} 点伤害${counter ? `，守心反震 ${counter} 点` : ""}${healed ? `，守碑人回息 ${healed} 点` : ""}。`;
 
   if (state.player.hp <= 0) {
     loseBattle();
@@ -676,35 +779,52 @@ function enemyTurn(prefix) {
   }
 
   advanceEnemyIntent();
+  state.battle.animating = false;
+  setBattleButtonsDisabled(false);
   updateBattleUI();
   updateUI();
 }
 
 function winBattle(prefix) {
+  const battleLog = `${prefix} 守碑人收剑退开。`;
   state.flags.wonTrial = true;
   state.player.hp = Math.min(state.player.maxHp, state.player.hp + 25);
   state.player.mp = state.player.maxMp;
-  state.battle = null;
-  el.battleLog.textContent = `${prefix} 守碑人收剑退开。`;
-  el.battleModal.classList.add("hidden");
-  setStory("victory");
-  addJournal("victory", "取得听雨诀。");
-  showReward("获得心法：听雨诀");
-  updateUI();
+  state.battle.animating = true;
+  setBattleButtonsDisabled(true);
+  showBattleTechnique(battleMoves.victory.name, battleMoves.victory.detail);
+  el.battleLog.textContent = battleLog;
+  setTimeout(() => {
+    state.battle = null;
+    setBattleButtonsDisabled(false);
+    el.battleModal.classList.add("hidden");
+    setStory("victory");
+    addJournal("victory", "取得听雨诀。");
+    showReward("获得心法：听雨诀");
+    updateUI();
+  }, 720);
 }
 
 function loseBattle() {
-  state.battle = null;
+  if (state.battle) {
+    state.battle.animating = true;
+    setBattleButtonsDisabled(true);
+    showBattleTechnique("试炼失手", "木剑点中心口，雨声骤远。");
+  }
   state.player.x = 3;
   state.player.y = 3;
   state.player.offsetX = 0;
   state.player.offsetY = 0;
   state.player.hp = 72;
   state.player.mp = 35;
-  el.battleModal.classList.add("hidden");
-  setStory("defeat");
-  addJournal("defeat", "试炼失败，回到山门。");
-  updateUI();
+  setTimeout(() => {
+    state.battle = null;
+    setBattleButtonsDisabled(false);
+    el.battleModal.classList.add("hidden");
+    setStory("defeat");
+    addJournal("defeat", "试炼失败，回到山门。");
+    updateUI();
+  }, 720);
 }
 
 function randomInt(min, max) {
