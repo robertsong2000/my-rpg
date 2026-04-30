@@ -22,7 +22,8 @@ const animation = {
 
 const sprites = {
   hero: new Image(),
-  map: new Image()
+  map: new Image(),
+  teaElder: new Image()
 };
 window.sprites = sprites;
 sprites.hero.src = "assets/sprites/hero_walk/sheet-transparent.png";
@@ -34,6 +35,11 @@ sprites.map.src = "assets/maps/mingyu-mountain.png";
 sprites.map.loaded = false;
 sprites.map.addEventListener("load", () => {
   sprites.map.loaded = true;
+});
+sprites.teaElder.src = "assets/sprites/tea_elder/sheet-transparent.png";
+sprites.teaElder.loaded = false;
+sprites.teaElder.addEventListener("load", () => {
+  sprites.teaElder.loaded = true;
 });
 
 const state = {
@@ -481,6 +487,52 @@ function drawPlayer(time) {
   ctx.restore();
 }
 
+function drawTeaElder(time) {
+  const cx = 4 * TILE + TILE / 2 - 66;
+  const cy = 5 * TILE + TILE / 2 + 4;
+  const frame = Math.floor(time / 420) % 4;
+  const col = frame % 2;
+  const row = Math.floor(frame / 2);
+
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 28, 24, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (!sprites.teaElder.loaded || !sprites.teaElder.naturalWidth) {
+    ctx.fillStyle = "rgba(244, 234, 210, 0.92)";
+    ctx.strokeStyle = "#143e34";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 10, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#5e6558";
+    ctx.fillRect(cx - 14, cy + 2, 28, 28);
+    ctx.restore();
+    return;
+  }
+
+  const sourceW = sprites.teaElder.naturalWidth / 2;
+  const sourceH = sprites.teaElder.naturalHeight / 2;
+  const drawH = 68 + Math.sin(time / 520) * 1.5;
+  const drawW = drawH * (sourceW / sourceH);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(
+    sprites.teaElder,
+    col * sourceW,
+    row * sourceH,
+    sourceW,
+    sourceH,
+    cx - drawW / 2,
+    cy - drawH + 30,
+    drawW,
+    drawH
+  );
+  ctx.restore();
+}
+
 function drawAtmosphere(time) {
   ctx.save();
   for (let i = 0; i < 12; i += 1) {
@@ -511,6 +563,7 @@ function renderMap(time = performance.now()) {
     const [x, y] = key.split(",").map(Number);
     drawPoint(x, y, point, time);
   });
+  drawTeaElder(time);
   drawAtmosphere(time);
   drawPlayer(time);
 }

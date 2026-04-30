@@ -38,7 +38,7 @@ window.GAME_DATA = {
       action: "歇脚",
       choices: [
         { id: "main", label: "歇脚" },
-        { id: "ask", label: "问旧事" },
+        { id: "ask", label: "与老人交谈" },
         { id: "brew", label: "煎茶" }
       ]
     },
@@ -152,7 +152,7 @@ window.GAME_DATA = {
     teaAsk: {
       source: "茶亭",
       tags: ["rumor"],
-      text: "茶亭老人不看你，只添一盏茶：山中旧事不在嘴上，在石上、竹上、剑上。"
+      text: "茶亭老人捧着粗瓷茶盏，慢慢看你一眼：山中旧事不在嘴上，在石上、竹上、剑上。你若要入剑冢，先学会听。"
     },
     teaBrew: {
       source: "茶亭",
