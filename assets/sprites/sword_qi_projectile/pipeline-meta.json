@@ -1,0 +1,172 @@
+{
+  "target": "asset",
+  "mode": "projectile",
+  "prompt": "Four-frame wuxia sword qi projectile, left-to-right, clean HD ink-brush combat VFX on magenta chroma key.",
+  "role": "",
+  "input": "assets/sprites/sword_qi_projectile/raw-sheet.png",
+  "threshold": 100,
+  "edge_threshold": 150,
+  "duration": 80,
+  "rows": 1,
+  "cols": 4,
+  "cell_size": 128,
+  "fit_scale": 0.96,
+  "trim_border": 4,
+  "edge_clean_depth": 3,
+  "align": "center",
+  "shared_scale": true,
+  "component_mode": "all",
+  "component_padding": 12,
+  "min_component_area": 1,
+  "edge_touch_margin": 0,
+  "frame_labels": [
+    "sword-qi-1",
+    "sword-qi-2",
+    "sword-qi-3",
+    "sword-qi-4"
+  ],
+  "frames": [
+    {
+      "grid": [
+        0,
+        0
+      ],
+      "source_box": [
+        0,
+        0,
+        543,
+        724
+      ],
+      "component_mode": "all",
+      "component_count": 24,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        51,
+        300,
+        535,
+        419
+      ],
+      "edge_touch": true,
+      "output_size": [
+        111,
+        27
+      ],
+      "paste_position": [
+        8,
+        50
+      ]
+    },
+    {
+      "grid": [
+        0,
+        1
+      ],
+      "source_box": [
+        543,
+        0,
+        1086,
+        724
+      ],
+      "component_mode": "all",
+      "component_count": 52,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        0,
+        188,
+        535,
+        514
+      ],
+      "edge_touch": true,
+      "output_size": [
+        122,
+        74
+      ],
+      "paste_position": [
+        3,
+        27
+      ]
+    },
+    {
+      "grid": [
+        0,
+        2
+      ],
+      "source_box": [
+        1086,
+        0,
+        1629,
+        724
+      ],
+      "component_mode": "all",
+      "component_count": 61,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        0,
+        188,
+        535,
+        500
+      ],
+      "edge_touch": true,
+      "output_size": [
+        122,
+        71
+      ],
+      "paste_position": [
+        3,
+        28
+      ]
+    },
+    {
+      "grid": [
+        0,
+        3
+      ],
+      "source_box": [
+        1629,
+        0,
+        2172,
+        724
+      ],
+      "component_mode": "all",
+      "component_count": 70,
+      "selected_component_area": null,
+      "selected_component_bbox": null,
+      "crop_bbox": [
+        0,
+        185,
+        496,
+        535
+      ],
+      "edge_touch": true,
+      "output_size": [
+        113,
+        80
+      ],
+      "paste_position": [
+        7,
+        24
+      ]
+    }
+  ],
+  "edge_touch_frames": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ]
+  ]
+}
