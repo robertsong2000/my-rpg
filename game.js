@@ -813,8 +813,9 @@ el.locationActions.addEventListener("click", (event) => {
   act(button.dataset.action);
 });
 el.dialogueToggle.addEventListener("click", () => {
-  el.journalPanel.classList.toggle("collapsed");
-  el.dialogueToggle.textContent = el.journalPanel.classList.contains("collapsed") ? "展" : "收";
+  el.journalPanel.classList.toggle("expanded");
+  el.dialogueToggle.textContent = el.journalPanel.classList.contains("expanded") ? "收" : "记";
+  el.dialogueToggle.setAttribute("aria-label", el.journalPanel.classList.contains("expanded") ? "收起江湖札记" : "展开江湖札记");
 });
 el.resetButton.addEventListener("click", resetGame);
 el.strikeButton.addEventListener("click", () => playerAttack("strike"));

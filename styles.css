@@ -392,11 +392,11 @@ meter::-webkit-meter-optimum-value {
 
 .journal-panel {
   left: 50%;
-  bottom: 18px;
+  bottom: 20px;
   transform: translateX(-50%);
   width: min(880px, calc(100vw - 340px));
-  min-height: 166px;
-  padding: 15px 18px;
+  min-height: 88px;
+  padding: 11px 15px;
 }
 
 .dialogue-head {
@@ -404,12 +404,12 @@ meter::-webkit-meter-optimum-value {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
   color: var(--pine);
 }
 
 .dialogue-head span {
-  font-size: 1.18rem;
+  font-size: 1rem;
 }
 
 .dialogue-head small {
@@ -432,19 +432,29 @@ meter::-webkit-meter-optimum-value {
   font-size: 0.82rem;
 }
 
-.journal-panel.collapsed {
-  min-height: 54px;
-  padding: 10px 14px;
+.journal-panel.expanded {
+  min-height: 166px;
+  padding: 15px 18px;
 }
 
-.journal-panel.collapsed .story,
-.journal-panel.collapsed .journal {
+.journal-panel:not(.expanded) .journal {
   display: none;
 }
 
 .story {
-  min-height: 54px;
+  min-height: 0;
+  max-height: 2.9em;
   color: var(--ink);
+  line-height: 1.45;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.journal-panel.expanded .story {
+  max-height: none;
+  display: block;
   line-height: 1.7;
 }
 
@@ -727,10 +737,11 @@ meter::-webkit-meter-optimum-value {
     right: 12px;
     bottom: 12px;
     transform: none;
+    min-height: 78px;
   }
 
   .location-card {
-    bottom: 176px;
+    bottom: 120px;
   }
 
   .controls {
@@ -788,7 +799,7 @@ meter::-webkit-meter-optimum-value {
   }
 
   .location-card {
-    bottom: 284px;
+    bottom: 216px;
     width: min(360px, calc(100vw - 44px));
     grid-template-columns: 70px 1fr;
     padding: 9px 10px;
@@ -807,15 +818,20 @@ meter::-webkit-meter-optimum-value {
   .journal-panel {
     left: 10px;
     right: 10px;
-    bottom: 112px;
+    bottom: 118px;
     width: auto;
-    min-height: 132px;
-    padding: 12px;
+    min-height: 74px;
+    padding: 9px 12px;
   }
 
   .story {
-    min-height: 46px;
-    font-size: 0.95rem;
+    max-height: 1.45em;
+    font-size: 0.92rem;
+    -webkit-line-clamp: 1;
+  }
+
+  .journal-panel.expanded {
+    min-height: 150px;
   }
 
   .journal {
