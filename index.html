@@ -14,39 +14,56 @@
     </div>
     <main class="shell">
       <section class="stage" aria-label="游戏区域">
-        <header class="hero">
-          <div>
-            <p class="seal">归山派遗卷</p>
-            <h1>鸣玉山：听雨诀</h1>
-            <p class="subtitle">水墨山川里的一夜归山，一卷心法，一场剑冢试炼。</p>
-          </div>
-          <div class="quest-chip" id="questChip">主线：回到山门</div>
-        </header>
-
         <section class="game-layout">
-          <aside class="scroll-panel status-panel" aria-label="角色状态">
-            <div class="panel-heading">
-              <span>少侠</span>
-              <strong id="levelText">一境</strong>
+          <section class="map-wrap" aria-label="鸣玉山地图">
+            <header class="game-title" aria-label="游戏标题">
+              <p class="seal">归山派遗卷</p>
+              <h1>鸣玉山：听雨诀</h1>
+            </header>
+
+            <aside class="hud status-panel" aria-label="角色状态">
+              <div class="player-plate">
+                <span>少侠</span>
+                <strong id="levelText">一境</strong>
+              </div>
+              <div class="vitals">
+                <div class="stat">
+                  <span>气血</span>
+                  <meter id="hpMeter" max="100" value="100"></meter>
+                  <b id="hpText">100 / 100</b>
+                </div>
+                <div class="stat">
+                  <span>内力</span>
+                  <meter id="mpMeter" max="60" value="60"></meter>
+                  <b id="mpText">60 / 60</b>
+                </div>
+              </div>
+              <div class="stat-grid">
+                <span><em>攻</em><b id="attackText">18</b></span>
+                <span><em>御</em><b id="defenseText">7</b></span>
+                <span><em>悟</em><b id="insightText">1</b></span>
+                <span><em>线</em><b id="clueText">0</b></span>
+              </div>
+            </aside>
+
+            <div class="quest-chip" id="questChip">主线：回到山门</div>
+            <canvas id="gameCanvas" width="768" height="768"></canvas>
+
+            <div class="location-card" id="locationCard">
+              <span id="locationName">山门</span>
+              <button id="actButton">查看</button>
             </div>
-            <div class="stat">
-              <span>气血</span>
-              <meter id="hpMeter" max="100" value="100"></meter>
-              <b id="hpText">100 / 100</b>
-            </div>
-            <div class="stat">
-              <span>内力</span>
-              <meter id="mpMeter" max="60" value="60"></meter>
-              <b id="mpText">60 / 60</b>
-            </div>
-            <div class="stat-grid">
-              <span><em>攻击</em><b id="attackText">18</b></span>
-              <span><em>防御</em><b id="defenseText">7</b></span>
-              <span><em>悟性</em><b id="insightText">1</b></span>
-              <span><em>线索</em><b id="clueText">0</b></span>
-            </div>
-            <p class="save-status" id="saveStatus">未存档</p>
-            <div class="controls">
+
+            <aside class="journal-panel" aria-label="江湖札记">
+              <div class="dialogue-head">
+                <span>江湖札记</span>
+                <small id="saveStatus">未存档</small>
+              </div>
+              <div class="story" id="storyText"></div>
+              <ol class="journal" id="journalList"></ol>
+            </aside>
+
+            <div class="controls" aria-label="移动">
               <button data-move="up" aria-label="向上移动">↑</button>
               <div>
                 <button data-move="left" aria-label="向左移动">←</button>
@@ -54,30 +71,16 @@
                 <button data-move="right" aria-label="向右移动">→</button>
               </div>
             </div>
-            <p class="hint">方向键 / WASD 移动，Enter 触发当前地点。</p>
-          </aside>
 
-          <section class="map-wrap" aria-label="鸣玉山地图">
-            <div class="map-title">鸣玉山势图</div>
-            <canvas id="gameCanvas" width="768" height="768"></canvas>
-            <div class="location-card" id="locationCard">
-              <span id="locationName">山门</span>
-              <button id="actButton">查看</button>
-            </div>
-          </section>
-
-          <aside class="scroll-panel journal-panel" aria-label="江湖札记">
-            <div class="panel-heading">
-              <span>江湖札记</span>
-              <button id="resetButton">重开</button>
-            </div>
-            <div class="story" id="storyText"></div>
-            <ol class="journal" id="journalList"></ol>
             <details class="debug">
               <summary>调试</summary>
               <pre id="debugText"></pre>
             </details>
-          </aside>
+
+            <div class="system-actions">
+              <button id="resetButton">重开</button>
+            </div>
+          </section>
         </section>
       </section>
     </main>
