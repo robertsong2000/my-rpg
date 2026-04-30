@@ -4,6 +4,7 @@ const ctx = canvas.getContext("2d");
 const gameData = window.GAME_DATA;
 const TILE = gameData.tileSize;
 const MAP_SIZE = gameData.mapSize;
+const STEP = TILE / 3;
 const terrain = gameData.terrain;
 const points = gameData.points;
 const loreChunks = gameData.loreChunks;
@@ -40,6 +41,8 @@ const state = {
   player: {
     x: 3,
     y: 3,
+    offsetX: 0,
+    offsetY: 0,
     hp: 100,
     maxHp: 100,
     mp: 60,
@@ -53,7 +56,9 @@ const state = {
     foundBambooScar: false,
     heardTeaRumor: false,
     readStele: false,
-    wonTrial: false
+    wonTrial: false,
+    practicedBamboo: false,
+    tracedStele: false
   },
   journal: [],
   battle: null
@@ -94,7 +99,29 @@ const el = {
 };
 
 function getPoint() {
-  return points[`${state.player.x},${state.player.y}`] || null;
+  const world = getPlayerWorldPosition();
+  return (
+    Object.entries(points).find(([key]) => {
+      const [x, y] = key.split(",").map(Number);
+      const px = x * TILE + TILE / 2;
+      const py = y * TILE + TILE / 2;
+      return Math.abs(world.x - px) <= STEP && Math.abs(world.y - py) <= STEP;
+    })?.[1] || null
+  );
+}
+
+function getPlayerWorldPosition() {
+  return {
+    x: state.player.x * TILE + TILE / 2 + (state.player.offsetX || 0),
+    y: state.player.y * TILE + TILE / 2 + (state.player.offsetY || 0)
+  };
+}
+
+function worldToTile(x, y) {
+  return {
+    x: Math.floor(x / TILE),
+    y: Math.floor(y / TILE)
+  };
 }
 
 function clueCount() {
@@ -204,6 +231,8 @@ function loadSavedGame() {
     if (saved.version !== 2 || !saved.player || !saved.flags) return false;
     state.turn = saved.turn || 1;
     Object.assign(state.player, saved.player);
+    state.player.offsetX = state.player.offsetX || 0;
+    state.player.offsetY = state.player.offsetY || 0;
     Object.assign(state.flags, saved.flags);
     state.journal = Array.isArray(saved.journal) ? saved.journal : [];
     state.battle = null;
@@ -331,8 +360,7 @@ function drawPoint(x, y, point, time) {
 }
 
 function drawProceduralPlayer(time) {
-  const cx = state.player.x * TILE + TILE / 2;
-  const cy = state.player.y * TILE + TILE / 2;
+  const { x: cx, y: cy } = getPlayerWorldPosition();
   const moving = time - animation.lastMoveAt < 260;
   const step = moving ? Math.sin(time / 58) : Math.sin(time / 420);
   const bob = moving ? Math.abs(step) * -5 : Math.sin(time / 480) * -2;
@@ -385,8 +413,7 @@ function drawProceduralPlayer(time) {
 }
 
 function drawPlayer(time) {
-  const cx = state.player.x * TILE + TILE / 2;
-  const cy = state.player.y * TILE + TILE / 2;
+  const { x: cx, y: cy } = getPlayerWorldPosition();
   const moving = time - animation.lastMoveAt < 280;
   const framePhase = moving ? Math.floor(time / 120) % 4 : 0;
   const row = { down: 0, left: 1, right: 2, up: 3 }[animation.facing];
@@ -463,18 +490,24 @@ function isBlocked(x, y) {
 
 function move(dx, dy) {
   if (state.battle) return;
-  const nx = state.player.x + dx;
-  const ny = state.player.y + dy;
+  const current = getPlayerWorldPosition();
+  const nextWorld = {
+    x: current.x + dx * STEP,
+    y: current.y + dy * STEP
+  };
+  const nextTile = worldToTile(nextWorld.x, nextWorld.y);
   if (dx > 0) animation.facing = "right";
   if (dx < 0) animation.facing = "left";
   if (dy > 0) animation.facing = "down";
   if (dy < 0) animation.facing = "up";
-  if (isBlocked(nx, ny)) {
+  if (isBlocked(nextTile.x, nextTile.y)) {
     el.storyText.textContent = "山势与溪涧挡住去路，只能另寻石径。";
     return;
   }
-  state.player.x = nx;
-  state.player.y = ny;
+  state.player.x = nextTile.x;
+  state.player.y = nextTile.y;
+  state.player.offsetX = nextWorld.x - (nextTile.x * TILE + TILE / 2);
+  state.player.offsetY = nextWorld.y - (nextTile.y * TILE + TILE / 2);
   animation.lastMoveAt = performance.now();
   updateUI();
 }
@@ -664,6 +697,8 @@ function loseBattle() {
   state.battle = null;
   state.player.x = 3;
   state.player.y = 3;
+  state.player.offsetX = 0;
+  state.player.offsetY = 0;
   state.player.hp = 72;
   state.player.mp = 35;
   el.battleModal.classList.add("hidden");
@@ -721,6 +756,7 @@ function updateUI() {
   el.debugText.textContent = JSON.stringify(
     {
       position: { x: state.player.x, y: state.player.y },
+      offset: { x: state.player.offsetX || 0, y: state.player.offsetY || 0 },
       location: point ? point.name : "山径",
       flags: state.flags,
       clues: clueCount(),
@@ -740,6 +776,8 @@ function resetGame() {
   Object.assign(state.player, {
     x: 3,
     y: 3,
+    offsetX: 0,
+    offsetY: 0,
     hp: 100,
     maxHp: 100,
     mp: 60,
@@ -753,7 +791,9 @@ function resetGame() {
     foundBambooScar: false,
     heardTeaRumor: false,
     readStele: false,
-    wonTrial: false
+    wonTrial: false,
+    practicedBamboo: false,
+    tracedStele: false
   });
   state.journal = [];
   state.battle = null;

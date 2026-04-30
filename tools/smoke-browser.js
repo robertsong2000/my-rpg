@@ -84,15 +84,20 @@ async function run() {
     const result = await page.evaluate(() => {
       resetGame();
       function stepTo(x, y) {
-        let guard = 80;
-        while ((state.player.x !== x || state.player.y !== y) && guard > 0) {
+        const targetX = x * GAME_DATA.tileSize + GAME_DATA.tileSize / 2;
+        const targetY = y * GAME_DATA.tileSize + GAME_DATA.tileSize / 2;
+        let guard = 240;
+        while (guard > 0) {
           guard -= 1;
-          if (state.player.x < x) move(1, 0);
-          else if (state.player.x > x) move(-1, 0);
-          else if (state.player.y < y) move(0, 1);
-          else if (state.player.y > y) move(0, -1);
+          const current = getPlayerWorldPosition();
+          if (Math.abs(current.x - targetX) <= 1 && Math.abs(current.y - targetY) <= 1) break;
+          if (current.x < targetX) move(1, 0);
+          else if (current.x > targetX) move(-1, 0);
+          else if (current.y < targetY) move(0, 1);
+          else if (current.y > targetY) move(0, -1);
         }
-        return state.player.x === x && state.player.y === y;
+        const current = getPlayerWorldPosition();
+        return Math.abs(current.x - targetX) <= 1 && Math.abs(current.y - targetY) <= 1;
       }
 
       const route = [
