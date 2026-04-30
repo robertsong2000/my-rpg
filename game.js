@@ -82,6 +82,7 @@ const el = {
   insightText: document.getElementById("insightText"),
   clueText: document.getElementById("clueText"),
   locationName: document.getElementById("locationName"),
+  locationCard: document.getElementById("locationCard"),
   actButton: document.getElementById("actButton"),
   locationActions: document.getElementById("locationActions"),
   storyText: document.getElementById("storyText"),
@@ -895,12 +896,36 @@ function updateBattleUI() {
 }
 
 function renderLocationActions(point) {
-  const choices = point
-    ? point.choices || [{ id: "main", label: point.action }]
-    : [{ id: "main", label: "查看" }];
+  if (!point) {
+    el.locationCard.classList.add("hidden");
+    el.locationActions.innerHTML = "";
+    return;
+  }
+
+  el.locationCard.classList.remove("hidden");
+  const choices = point.choices || [{ id: "main", label: point.action }];
   el.locationActions.innerHTML = choices
     .map((choice, index) => `<button data-action="${choice.id}" class="${index === 0 ? "primary-action" : ""}">${choice.label}</button>`)
     .join("");
+}
+
+function positionLocationCard(point) {
+  if (!point || el.locationCard.classList.contains("hidden")) return;
+  const entry = Object.entries(points).find(([, item]) => item === point);
+  if (!entry) return;
+  const [tileX, tileY] = entry[0].split(",").map(Number);
+  const canvasRect = canvas.getBoundingClientRect();
+  const scaleX = canvasRect.width / canvas.width;
+  const scaleY = canvasRect.height / canvas.height;
+  const anchorX = canvasRect.left + (tileX + 0.5) * TILE * scaleX;
+  const anchorY = canvasRect.top + (tileY + 0.5) * TILE * scaleY;
+  const cardWidth = el.locationCard.offsetWidth || 280;
+  const cardHeight = el.locationCard.offsetHeight || 60;
+  const safeX = Math.min(window.innerWidth - cardWidth / 2 - 10, Math.max(cardWidth / 2 + 10, anchorX));
+  const safeY = Math.min(window.innerHeight - 130, Math.max(cardHeight + 24, anchorY));
+
+  el.locationCard.style.left = `${safeX}px`;
+  el.locationCard.style.top = `${safeY}px`;
 }
 
 function updateUI() {
@@ -908,6 +933,7 @@ function updateUI() {
   const point = getPoint();
   el.locationName.textContent = point ? point.name : "山径";
   renderLocationActions(point);
+  positionLocationCard(point);
   el.questChip.textContent = currentQuest();
   el.levelText.textContent = state.flags.wonTrial ? "听雨" : state.flags.readStele ? "二境" : "一境";
   el.hpMeter.max = state.player.maxHp;
