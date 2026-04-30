@@ -8,8 +8,10 @@ const terrain = gameData.terrain;
 const points = gameData.points;
 const loreChunks = gameData.loreChunks;
 const events = gameData.events;
+const sideActions = gameData.sideActions;
 const enemies = gameData.enemies;
 const STORAGE_KEY = "mingyu-mountain-save-v2";
+let rewardTimer = null;
 const animation = {
   frame: 0,
   lastMoveAt: 0,
@@ -70,8 +72,12 @@ const el = {
   clueText: document.getElementById("clueText"),
   locationName: document.getElementById("locationName"),
   actButton: document.getElementById("actButton"),
+  locationActions: document.getElementById("locationActions"),
   storyText: document.getElementById("storyText"),
   journalList: document.getElementById("journalList"),
+  journalPanel: document.querySelector(".journal-panel"),
+  dialogueToggle: document.getElementById("dialogueToggle"),
+  rewardToast: document.getElementById("rewardToast"),
   debugText: document.getElementById("debugText"),
   saveStatus: document.getElementById("saveStatus"),
   resetButton: document.getElementById("resetButton"),
@@ -138,6 +144,36 @@ function applyEventEffects(event) {
   }
 
   if (event.effects) Object.assign(state.player, event.effects);
+}
+
+function applySideEffects(effects = {}) {
+  Object.entries(effects).forEach(([key, value]) => {
+    if (!(key in state.player)) return;
+    state.player[key] += value;
+  });
+  state.player.hp = Math.min(state.player.maxHp, Math.max(0, state.player.hp));
+  state.player.mp = Math.min(state.player.maxMp, Math.max(0, state.player.mp));
+}
+
+function rewardTextFor(event) {
+  if (!event.flag) return "";
+  if (event.flag === "foundBambooScar") return "获得线索：竹痕";
+  if (event.flag === "heardTeaRumor") return "获得线索：茶亭旧闻";
+  if (event.flag === "readStele") return "悟得碑意：听雨不争";
+  if (event.flag === "wonTrial") return "获得心法：听雨诀";
+  return "札记已更新";
+}
+
+function showReward(text) {
+  if (!text) return;
+  clearTimeout(rewardTimer);
+  el.rewardToast.textContent = text;
+  el.rewardToast.classList.remove("hidden");
+  el.rewardToast.classList.add("show");
+  rewardTimer = setTimeout(() => {
+    el.rewardToast.classList.remove("show");
+    el.rewardToast.classList.add("hidden");
+  }, 1800);
 }
 
 function getSavePayload() {
@@ -443,10 +479,43 @@ function move(dx, dy) {
   updateUI();
 }
 
-function act() {
+function performSideAction(point, actionId) {
+  const action = sideActions[point.type] && sideActions[point.type][actionId];
+  if (!action) {
+    el.storyText.textContent = "你略作停留，风声从山道尽头掠过。";
+    updateUI();
+    return;
+  }
+
+  if (!requirementsMet(action.requires)) {
+    el.storyText.textContent = "时机未到，此处的玄机还隔着一层雾。";
+    updateUI();
+    return;
+  }
+
+  const alreadyDone = action.onceFlag && state.flags[action.onceFlag];
+  setStory(action.loreId);
+
+  if (!alreadyDone) {
+    applySideEffects(action.effects);
+    if (action.onceFlag) state.flags[action.onceFlag] = true;
+    showReward(action.toast);
+  } else if (action.toast) {
+    showReward("此处修行已记在心里");
+  }
+
+  updateUI();
+}
+
+function act(actionId = "main") {
   const point = getPoint();
   if (!point || state.battle) {
     el.storyText.textContent = "此处只有风声掠过草木。";
+    return;
+  }
+
+  if (actionId !== "main") {
+    performSideAction(point, actionId);
     return;
   }
 
@@ -466,6 +535,7 @@ function act() {
   if (event.startsBattle && !state.flags[event.flag]) {
     setStory(event.loreId);
     addJournal(event.loreId, event.note);
+    showReward("试炼开启");
     startBattle();
     updateUI();
     return;
@@ -478,6 +548,7 @@ function act() {
   if (!alreadyDone && event.flag) {
     state.flags[event.flag] = true;
     addJournal(event.loreId, event.note);
+    showReward(rewardTextFor(event));
   }
 
   updateUI();
@@ -585,6 +656,7 @@ function winBattle(prefix) {
   el.battleModal.classList.add("hidden");
   setStory("victory");
   addJournal("victory", "取得听雨诀。");
+  showReward("获得心法：听雨诀");
   updateUI();
 }
 
@@ -614,11 +686,20 @@ function updateBattleUI() {
   el.enemyIntent.textContent = `敌意：${intent.label}。${intent.text}`;
 }
 
+function renderLocationActions(point) {
+  const choices = point
+    ? point.choices || [{ id: "main", label: point.action }]
+    : [{ id: "main", label: "查看" }];
+  el.locationActions.innerHTML = choices
+    .map((choice, index) => `<button data-action="${choice.id}" class="${index === 0 ? "primary-action" : ""}">${choice.label}</button>`)
+    .join("");
+}
+
 function updateUI() {
   renderMap();
   const point = getPoint();
   el.locationName.textContent = point ? point.name : "山径";
-  el.actButton.textContent = point ? point.action : "查看";
+  renderLocationActions(point);
   el.questChip.textContent = currentQuest();
   el.levelText.textContent = state.flags.wonTrial ? "听雨" : state.flags.readStele ? "二境" : "一境";
   el.hpMeter.max = state.player.maxHp;
@@ -726,7 +807,15 @@ document.addEventListener("keydown", (event) => {
   if (key === "enter") act();
 });
 
-el.actButton.addEventListener("click", act);
+el.locationActions.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  act(button.dataset.action);
+});
+el.dialogueToggle.addEventListener("click", () => {
+  el.journalPanel.classList.toggle("collapsed");
+  el.dialogueToggle.textContent = el.journalPanel.classList.contains("collapsed") ? "展" : "收";
+});
 el.resetButton.addEventListener("click", resetGame);
 el.strikeButton.addEventListener("click", () => playerAttack("strike"));
 el.skillButton.addEventListener("click", () => playerAttack("skill"));

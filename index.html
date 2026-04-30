@@ -51,13 +51,18 @@
 
             <div class="location-card" id="locationCard">
               <span id="locationName">山门</span>
-              <button id="actButton">查看</button>
+              <div class="location-actions" id="locationActions">
+                <button id="actButton">查看</button>
+              </div>
             </div>
 
             <aside class="journal-panel" aria-label="江湖札记">
               <div class="dialogue-head">
                 <span>江湖札记</span>
-                <small id="saveStatus">未存档</small>
+                <div>
+                  <small id="saveStatus">未存档</small>
+                  <button id="dialogueToggle" aria-label="收起江湖札记">收</button>
+                </div>
               </div>
               <div class="story" id="storyText"></div>
               <ol class="journal" id="journalList"></ol>
@@ -80,6 +85,8 @@
             <div class="system-actions">
               <button id="resetButton">重开</button>
             </div>
+
+            <div class="reward-toast hidden" id="rewardToast" role="status" aria-live="polite"></div>
           </section>
         </section>
       </section>

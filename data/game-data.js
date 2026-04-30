@@ -12,11 +12,56 @@ window.GAME_DATA = {
     ["m", "m", "b", "p", "p", "m", "m", "m"]
   ],
   points: {
-    "3,3": { name: "山门", type: "gate", action: "叩门" },
-    "5,1": { name: "竹林", type: "bamboo", action: "寻痕" },
-    "4,5": { name: "茶亭", type: "tea", action: "歇脚" },
-    "1,5": { name: "古碑", type: "stele", action: "观碑" },
-    "6,4": { name: "剑冢", type: "tomb", action: "入冢" }
+    "3,3": {
+      name: "山门",
+      type: "gate",
+      action: "叩门",
+      choices: [
+        { id: "main", label: "叩门" },
+        { id: "listen", label: "听雨" },
+        { id: "inspect", label: "看匾" }
+      ]
+    },
+    "5,1": {
+      name: "竹林",
+      type: "bamboo",
+      action: "寻痕",
+      choices: [
+        { id: "main", label: "寻痕" },
+        { id: "listen", label: "听竹" },
+        { id: "practice", label: "试剑" }
+      ]
+    },
+    "4,5": {
+      name: "茶亭",
+      type: "tea",
+      action: "歇脚",
+      choices: [
+        { id: "main", label: "歇脚" },
+        { id: "ask", label: "问旧事" },
+        { id: "brew", label: "煎茶" }
+      ]
+    },
+    "1,5": {
+      name: "古碑",
+      type: "stele",
+      action: "观碑",
+      choices: [
+        { id: "main", label: "观碑" },
+        { id: "wipe", label: "拂苔" },
+        { id: "trace", label: "摹字" }
+      ]
+    },
+    "6,4": {
+      name: "剑冢",
+      type: "tomb",
+      action: "入冢",
+      choices: [
+        { id: "main", label: "入冢" },
+        { id: "bow", label: "祭剑" },
+        { id: "listen", label: "辨风" }
+      ]
+    }
   },
   loreChunks: {
     intro: {
@@ -83,6 +128,56 @@ window.GAME_DATA = {
       source: "剑冢",
       tags: ["failure", "recovery"],
       text: "你被木剑点中心口。再醒来时已回山门，线索仍在，心气未散。"
+    },
+    gateListen: {
+      source: "山门",
+      tags: ["ambient"],
+      text: "雨声落在旧阶上，像有人以剑尖轻叩石面。山中几处气机隐隐相连，竹林方向最清。"
+    },
+    gateInspect: {
+      source: "山门",
+      tags: ["ambient"],
+      text: "旧匾背面有半枚朱印，印文已残，只剩“归山”二字。你确认这里确是师门旧址。"
+    },
+    bambooListen: {
+      source: "竹林",
+      tags: ["ambient"],
+      text: "风穿竹叶，细响忽远忽近。你静听片刻，内息随竹影起伏，内力稍稍回转。"
+    },
+    bambooPractice: {
+      source: "竹林",
+      tags: ["practice"],
+      text: "你以竹枝试剑，三次出手都被风声带偏。剑路虽涩，手腕却更稳了些。"
+    },
+    teaAsk: {
+      source: "茶亭",
+      tags: ["rumor"],
+      text: "茶亭老人不看你，只添一盏茶：山中旧事不在嘴上，在石上、竹上、剑上。"
+    },
+    teaBrew: {
+      source: "茶亭",
+      tags: ["rest"],
+      text: "你慢慢煎开一壶粗茶，茶气入喉，胸口寒意散去几分。"
+    },
+    steleWipe: {
+      source: "古碑",
+      tags: ["ambient"],
+      text: "你拂去碑上苔痕，更多旧刻露出。字迹并非装饰，而像一套收势的法门。"
+    },
+    steleTrace: {
+      source: "古碑",
+      tags: ["practice"],
+      text: "你以指摹碑文，笔画转折处藏着停顿。越是急着看懂，越看不清。"
+    },
+    tombBow: {
+      source: "剑冢",
+      tags: ["trial"],
+      text: "你向剑冢一礼，残剑无声。风势暂缓，像是在等你把心安定下来。"
+    },
+    tombListen: {
+      source: "剑冢",
+      tags: ["trial"],
+      text: "冢中风声并不杂乱，强弱三息一换。若要交手，守心比抢攻更要紧。"
     }
   },
   events: {
@@ -122,6 +217,28 @@ window.GAME_DATA = {
       flag: "wonTrial",
       requires: ["foundBambooScar", "heardTeaRumor", "readStele"],
       startsBattle: true
+    }
+  },
+  sideActions: {
+    gate: {
+      listen: { loreId: "gateListen" },
+      inspect: { loreId: "gateInspect" }
+    },
+    bamboo: {
+      listen: { loreId: "bambooListen", effects: { mp: 6 }, toast: "内力 +6" },
+      practice: { loreId: "bambooPractice", effects: { attack: 1 }, onceFlag: "practicedBamboo", toast: "攻击 +1" }
+    },
+    tea: {
+      ask: { loreId: "teaAsk" },
+      brew: { loreId: "teaBrew", effects: { hp: 12, mp: 8 }, toast: "气血 +12 内力 +8" }
+    },
+    stele: {
+      wipe: { loreId: "steleWipe", requires: ["heardTeaRumor"] },
+      trace: { loreId: "steleTrace", effects: { insight: 1 }, onceFlag: "tracedStele", toast: "悟性 +1" }
+    },
+    tomb: {
+      bow: { loreId: "tombBow", effects: { hp: 8 }, toast: "气血 +8" },
+      listen: { loreId: "tombListen", requires: ["readStele"] }
     }
   },
   enemies: {
